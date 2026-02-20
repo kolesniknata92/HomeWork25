@@ -1,0 +1,808 @@
+{
+  "info": {
+    "_postman_id": "58e23956-febe-4e06-bf9f-a592c75d9708",
+    "name": "MongoDbTest",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "10476959",
+    "_collection_link": "https://go.postman.co/collection/10476959-58e23956-febe-4e06-bf9f-a592c75d9708?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "FindDocument",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "",
+              "    const schema = {",
+              "        type: \"array\",",
+              "        minItems: 1,",
+              "        items: {",
+              "            type: \"object\",",
+              "            required: [\"_id\", \"name\", \"price\", \"host\", \"reviews\"],",
+              "            properties: {",
+              "",
+              "                _id: { type: \"string\" },",
+              "                name: { type: \"string\" },",
+              "                listing_url: { type: \"string\" },",
+              "",
+              "                price: {",
+              "                    type: \"object\",",
+              "                    required: [\"$numberDecimal\"],",
+              "                    properties: {",
+              "                        $numberDecimal: {",
+              "                            type: \"string\",",
+              "                            pattern: \"^\\\\d+(\\\\.\\\\d+)?$\"",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                accommodates: { type: \"number\" },",
+              "                bedrooms: { type: \"number\" },",
+              "                beds: { type: \"number\" },",
+              "",
+              "                amenities: {",
+              "                    type: \"array\",",
+              "                    items: { type: \"string\" }",
+              "                },",
+              "",
+              "                host: {",
+              "                    type: \"object\",",
+              "                    required: [\"host_id\", \"host_name\"],",
+              "                    properties: {",
+              "                        host_id: { type: \"string\" },",
+              "                        host_name: { type: \"string\" },",
+              "                        host_response_rate: {",
+              "                            type: \"number\",",
+              "                            minimum: 0,",
+              "                            maximum: 100",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                address: {",
+              "                    type: \"object\",",
+              "                    properties: {",
+              "                        country: { type: \"string\" },",
+              "                        location: {",
+              "                            type: \"object\",",
+              "                            properties: {",
+              "                                type: { type: \"string\" },",
+              "                                coordinates: {",
+              "                                    type: \"array\",",
+              "                                    minItems: 2,",
+              "                                    maxItems: 2,",
+              "                                    items: { type: \"number\" }",
+              "                                }",
+              "                            }",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                review_scores: {",
+              "                    type: \"object\",",
+              "                    properties: {",
+              "                        review_scores_rating: {",
+              "                            type: \"number\",",
+              "                            minimum: 0,",
+              "                            maximum: 100",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                reviews: {",
+              "                    type: \"array\",",
+              "                    items: {",
+              "                        type: \"object\",",
+              "                        required: [\"_id\", \"reviewer_id\", \"reviewer_name\", \"comments\"],",
+              "                        properties: {",
+              "                            _id: { type: \"string\" },",
+              "                            listing_id: { type: \"string\" },",
+              "                            reviewer_id: { type: \"string\" },",
+              "                            reviewer_name: { type: \"string\" },",
+              "                            comments: { type: \"string\" },",
+              "                            date: {",
+              "                                type: \"string\",",
+              "                                format: \"date-time\"",
+              "                            }",
+              "                        }",
+              "                    }",
+              "                }",
+              "",
+              "            }",
+              "        }",
+              "    };",
+              "",
+              "    pm.test(\"Response matches JSON Schema\", function () {",
+              "        pm.response.to.have.jsonSchema(schema);",
+              "    });",
+              "    var jsonData = pm.response.json();",
+              "",
+              "    pm.test(\"Response is an array\", function () {",
+              "        pm.expect(jsonData).to.be.an(\"array\").that.is.not.empty;",
+              "    });",
+              "",
+              "    const listing = jsonData[0];",
+              "",
+              "    pm.test(\"Listing has required fields\", function () {",
+              "        pm.expect(listing).to.have.property(\"_id\");",
+              "        pm.expect(listing).to.have.property(\"name\");",
+              "        pm.expect(listing).to.have.property(\"price\");",
+              "        pm.expect(listing).to.have.property(\"host\");",
+              "        pm.expect(listing).to.have.property(\"reviews\");",
+              "    });",
+              "",
+              "    jsonData[0].reviews.forEach(doc => {",
+              "        pm.test(\"Test for reviewer: \" + doc.reviewer_name, function () {",
+              "            pm.expect(doc).haveOwnProperty(\"listing_id\");",
+              "        })",
+              "        pm.test(\"Test for reviewer id: \" + doc.reviewer_name, function () {",
+              "            pm.expect(doc).haveOwnProperty(\"reviewer_id\");",
+              "        })",
+              "        pm.test(\"Test that review has own id \" + doc.reviewer_name, function () {",
+              "            pm.expect(doc).haveOwnProperty(\"_id\");",
+              "        })",
+              "    });",
+              "",
+              "}",
+              "else {",
+              "    console.log(\"Test failed status code\", pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search/query?id=10051164",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "10051164"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CreateNewDocument",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "",
+              "    pm.test(\"Server generate _id\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"_id\");",
+              "});",
+              "const schema = {",
+              "        type: \"object\",",
+              "        required: [",
+              "            \"_id\",",
+              "            \"name\",",
+              "            \"property_type\",",
+              "            \"room_type\",",
+              "            \"accommodates\",",
+              "            \"bedrooms\",",
+              "            \"beds\",",
+              "            \"bathrooms\",",
+              "            \"price\",",
+              "            \"host\",",
+              "            \"address\",",
+              "            \"reviews\",",
+              "            \"createdAt\"",
+              "        ],",
+              "        properties: {",
+              "",
+              "            _id: {",
+              "                type: \"string\",",
+              "                pattern: \"^[a-f\\\\d]{24}$\"",
+              "            },",
+              "",
+              "            name: { type: \"string\" },",
+              "            property_type: { type: \"string\" },",
+              "            room_type: { type: \"string\" },",
+              "",
+              "            accommodates: { type: \"number\" },",
+              "            bedrooms: { type: \"number\" },",
+              "            beds: { type: \"number\" },",
+              "",
+              "            bathrooms: {",
+              "                type: \"object\",",
+              "                required: [\"$numberDecimal\"],",
+              "                properties: {",
+              "                    $numberDecimal: {",
+              "                        type: \"string\",",
+              "                        pattern: \"^\\\\d+(\\\\.\\\\d+)?$\"",
+              "                    }",
+              "                }",
+              "            },",
+              "",
+              "            price: {",
+              "                type: \"object\",",
+              "                required: [\"$numberDecimal\"],",
+              "                properties: {",
+              "                    $numberDecimal: {",
+              "                        type: \"string\",",
+              "                        pattern: \"^\\\\d+(\\\\.\\\\d+)?$\"",
+              "                    }",
+              "                }",
+              "            },",
+              "",
+              "            host: {",
+              "                type: \"object\",",
+              "                required: [\"host_id\", \"host_name\"],",
+              "                properties: {",
+              "                    host_id: { type: \"string\" },",
+              "                    host_name: { type: \"string\" }",
+              "                }",
+              "            },",
+              "",
+              "            address: {",
+              "                type: \"object\",",
+              "                required: [\"country\", \"location\"],",
+              "                properties: {",
+              "                    country: { type: \"string\" },",
+              "                    location: {",
+              "                        type: \"object\",",
+              "                        required: [\"type\", \"coordinates\"],",
+              "                        properties: {",
+              "                            type: { type: \"string\", enum: [\"Point\"] },",
+              "                            coordinates: {",
+              "                                type: \"array\",",
+              "                                minItems: 2,",
+              "                                maxItems: 2,",
+              "                                items: { type: \"number\" }",
+              "                            }",
+              "                        }",
+              "                    }",
+              "                }",
+              "            },",
+              "",
+              "            reviews: {",
+              "                type: \"array\",",
+              "                minItems: 1,",
+              "                items: {",
+              "                    type: \"object\",",
+              "                    required: [",
+              "                        \"reviewer_id\",",
+              "                        \"reviewer_name\",",
+              "                        \"date\",",
+              "                        \"comments\"",
+              "                    ],",
+              "                    properties: {",
+              "                        reviewer_id: { type: \"string\" },",
+              "                        reviewer_name: { type: \"string\" },",
+              "                        date: {",
+              "                            type: \"string\",",
+              "                            format: \"date-time\"",
+              "                        },",
+              "                        comments: { type: \"string\" }",
+              "                    }",
+              "                }",
+              "            },",
+              "",
+              "            createdAt: {",
+              "                type: \"string\",",
+              "                format: \"date-time\"",
+              "            }",
+              "        }",
+              "    };",
+              "",
+              "    pm.test(\"Response matches JSON Schema\", function () {",
+              "        pm.response.to.have.jsonSchema(schema);",
+              "    });",
+              "",
+              "    var jsonData = pm.response.json();",
+              "",
+              "    pm.test(\"Name field exist and not an empty\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"name\");",
+              "    pm.expect(jsonData.name).to.be.a(\"string\").and.not.empty;",
+              "    })",
+              "    pm.test(\"Type field exist and not an empty\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"property_type\");",
+              "    pm.expect(jsonData.property_type).to.be.a(\"string\").and.not.empty;",
+              "    })",
+              "    pm.test(\"Room_type field exist and not an empty\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"room_type\");",
+              "    pm.expect(jsonData.room_type).to.be.a(\"string\").and.not.empty;",
+              "    });",
+              "",
+              "    pm.collectionVariables.set(\"houseId\", jsonData._id);",
+              "",
+              "}",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Minimal Test House\",\n  \"property_type\": \"House\",\n  \"room_type\": \"Entire home/apt\",\n  \"accommodates\": 2,\n  \"bedrooms\": 1,\n  \"beds\": 1,\n  \"bathrooms\": {\n    \"$numberDecimal\": \"1.0\"\n  },\n  \"price\": {\n    \"$numberDecimal\": \"50.00\"\n  },\n  \"host\": {\n    \"host_id\": \"999999\",\n    \"host_name\": \"Test Host\"\n  },\n  \"address\": {\n    \"country\": \"Ukraine\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [-8.61308, 41.1413]\n    }\n  },\n  \"reviews\": [\n    {\n      \"reviewer_id\": \"888888\",\n      \"reviewer_name\": \"QA Tester\",\n      \"date\": \"2025-02-20T10:00:00.000Z\",\n      \"comments\": \"Test review for minimal listing.\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetCreatedDocument",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "",
+              "    var jsonData = pm.response.json();",
+              "",
+              "    jsonData.forEach(doc => {",
+              "",
+              "        pm.test(\"Name field exist and not an empty\", function () {",
+              "            pm.expect(doc).to.have.property(\"name\");",
+              "            pm.expect(doc.name).to.be.a(\"string\").and.not.empty;",
+              "        })",
+              "        pm.test(\"Type field exist and not an empty\", function () {",
+              "            pm.expect(doc).to.have.property(\"property_type\");",
+              "            pm.expect(doc.property_type).to.be.a(\"string\").and.not.empty;",
+              "        })",
+              "        pm.test(\"Room_type field exist and not an empty\", function () {",
+              "            pm.expect(doc).to.have.property(\"room_type\");",
+              "            pm.expect(doc.room_type).to.be.a(\"string\").and.not.empty;",
+              "        });",
+              "",
+              "        pm.test(\"accommodates is number\", function () {",
+              "            pm.expect(doc.accommodates).to.be.a(\"number\");",
+              "        })",
+              "        pm.test(\"beds is number\", function () {",
+              "            pm.expect(doc.beds).to.be.a(\"number\");",
+              "        })",
+              "        pm.test(\"bedrooms is number\", function () {",
+              "            pm.expect(doc.bedrooms).to.be.a(\"number\");",
+              "        })",
+              "",
+              "        pm.test(\"Bathrooms is not zero\", function () {",
+              "            pm.expect(parseFloat(doc.bathrooms.$numberDecimal)).to.be.above(0);",
+              "        })",
+              "",
+              "        pm.test(\"Price is not zero\", function () {",
+              "            pm.expect(parseFloat(doc.price.$numberDecimal)).to.be.above(0);",
+              "        })",
+              "        pm.test(\"Reviews exist\", function () {",
+              "            pm.expect(doc.reviews).to.be.an(\"array\").that.is.not.empty;",
+              "        })",
+              "",
+              "    });",
+              "",
+              "}",
+              "else {",
+              "    console.log(\"Test failed status code\", pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search/query?id={{houseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{houseId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ChangeCreatedDocument",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "",
+              "    var jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Updated fields are correct\", function () {",
+              "    pm.expect(jsonData.price.$numberDecimal).to.equal(\"150.00\");",
+              "    pm.expect(jsonData.accommodates).to.equal(4);",
+              "});",
+              "    ",
+              "}",
+              "else {",
+              "    console.log(\"Test failed status code\", pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Minimal Test House\",\n  \"property_type\": \"House\",\n  \"room_type\": \"Entire home/apt\",\n  \"accommodates\": 4,\n  \"bedrooms\": 1,\n  \"beds\": 1,\n  \"bathrooms\": {\n    \"$numberDecimal\": \"1.0\"\n  },\n  \"price\": {\n    \"$numberDecimal\": \"150.00\"\n  },\n  \"host\": {\n    \"host_id\": \"999999\",\n    \"host_name\": \"Test Host\"\n  },\n  \"address\": {\n    \"country\": \"Ukraine\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [-8.61308, 41.1413]\n    }\n  },\n  \"reviews\": [\n    {\n      \"reviewer_id\": \"888888\",\n      \"reviewer_name\": \"QA Tester\",\n      \"date\": \"2025-02-20T10:00:00.000Z\",\n      \"comments\": \"Test review for minimal listing.\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/{{houseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{houseId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DeleteCreatedDocument",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "",
+              "    var jsonData = pm.response.json();",
+              "console.log(\"BaseUrl:\", pm.collectionVariables.get(\"baseUrl\"));",
+              "console.log(\"HouseId:\", pm.collectionVariables.get(\"houseId\"));",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get(\"baseUrl\") + \"/search/query?id=\" + pm.collectionVariables.get(\"houseId\"),",
+              "        method: 'GET'",
+              "    }, function(err, res) {",
+              "        pm.test(\"Deleted house should return 200\", function() {",
+              "            pm.expect(res.code).to.equal(200);",
+              "        });",
+              "        pm.test(\"Deleted house should not be found\", function() {",
+              "            const body = res.json();",
+              "            pm.expect(body).to.be.an(\"array\");",
+              "            pm.expect(body.length).to.equal(0);",
+              "        });",
+              "    });",
+              "",
+              "} else {",
+              "    console.log(\"Test failed status code\", pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/{{houseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{houseId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "FindDocumentByParam",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "",
+              "    const schema = {",
+              "        type: \"array\",",
+              "        minItems: 1,",
+              "        items: {",
+              "            type: \"object\",",
+              "            required: [\"_id\", \"name\", \"price\", \"host\", \"reviews\"],",
+              "            properties: {",
+              "",
+              "                _id: { type: \"string\" },",
+              "                name: { type: \"string\" },",
+              "                listing_url: { type: \"string\" },",
+              "",
+              "                price: {",
+              "                    type: \"object\",",
+              "                    required: [\"$numberDecimal\"],",
+              "                    properties: {",
+              "                        $numberDecimal: {",
+              "                            type: \"string\",",
+              "                            pattern: \"^\\\\d+(\\\\.\\\\d+)?$\"",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                accommodates: { type: \"number\" },",
+              "                bedrooms: { type: \"number\" },",
+              "                beds: { type: \"number\" },",
+              "",
+              "                amenities: {",
+              "                    type: \"array\",",
+              "                    items: { type: \"string\" }",
+              "                },",
+              "",
+              "                host: {",
+              "                    type: \"object\",",
+              "                    required: [\"host_id\", \"host_name\"],",
+              "                    properties: {",
+              "                        host_id: { type: \"string\" },",
+              "                        host_name: { type: \"string\" },",
+              "                        host_response_rate: {",
+              "                            type: \"number\",",
+              "                            minimum: 0,",
+              "                            maximum: 100",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                address: {",
+              "                    type: \"object\",",
+              "                    properties: {",
+              "                        country: { type: \"string\" },",
+              "                        location: {",
+              "                            type: \"object\",",
+              "                            properties: {",
+              "                                type: { type: \"string\" },",
+              "                                coordinates: {",
+              "                                    type: \"array\",",
+              "                                    minItems: 2,",
+              "                                    maxItems: 2,",
+              "                                    items: { type: \"number\" }",
+              "                                }",
+              "                            }",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                review_scores: {",
+              "                    type: \"object\",",
+              "                    properties: {",
+              "                        review_scores_rating: {",
+              "                            type: \"number\",",
+              "                            minimum: 0,",
+              "                            maximum: 100",
+              "                        }",
+              "                    }",
+              "                },",
+              "",
+              "                reviews: {",
+              "                    type: \"array\",",
+              "                    items: {",
+              "                        type: \"object\",",
+              "                        required: [\"_id\", \"reviewer_id\", \"reviewer_name\", \"comments\"],",
+              "                        properties: {",
+              "                            _id: { type: \"string\" },",
+              "                            listing_id: { type: \"string\" },",
+              "                            reviewer_id: { type: \"string\" },",
+              "                            reviewer_name: { type: \"string\" },",
+              "                            comments: { type: \"string\" },",
+              "                            date: {",
+              "                                type: \"string\",",
+              "                                format: \"date-time\"",
+              "                            }",
+              "                        }",
+              "                    }",
+              "                }",
+              "",
+              "            }",
+              "        }",
+              "    };",
+              "",
+              "    pm.test(\"Response matches JSON Schema\", function () {",
+              "        pm.response.to.have.jsonSchema(schema);",
+              "    });",
+              "    var jsonData = pm.response.json();",
+              "",
+              "    pm.test(\"Response is an array\", function () {",
+              "        pm.expect(jsonData).to.be.an(\"array\").that.is.not.empty;",
+              "    });",
+              "",
+              "    const listing = jsonData[0];",
+              "",
+              "    pm.test(\"Listing has required fields\", function () {",
+              "        pm.expect(listing).to.have.property(\"_id\");",
+              "        pm.expect(listing).to.have.property(\"name\");",
+              "        pm.expect(listing).to.have.property(\"price\");",
+              "        pm.expect(listing).to.have.property(\"host\");",
+              "        pm.expect(listing).to.have.property(\"reviews\");",
+              "    });",
+              "",
+              "    jsonData.forEach(doc => {",
+              "        pm.test(\"Test for room_type for : \" + doc._id, function () {",
+              "            pm.expect(doc).haveOwnProperty(\"room_type\");",
+              "            pm.expect(doc.room_type).to.eql(\"Private room\");",
+              "        })",
+              "",
+              "        pm.test(\"Test for proprty_type for : \" + doc._id, function () {",
+              "            pm.expect(doc).haveOwnProperty(\"property_type\");",
+              "            pm.expect(doc.property_type).to.eql(\"House\");",
+              "        })",
+              "        ",
+              "    });",
+              "",
+              "}",
+              "else {",
+              "    console.log(\"Test failed status code\", pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search/query?room_type=Private%20room&property_type=House",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "room_type",
+              "value": "Private%20room"
+            },
+            {
+              "key": "property_type",
+              "value": "House"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "FindDocumentByAggregate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if(pm.response.code === 200){",
+              "    var jsonData = pm.response.json();",
+              "    ",
+              "    pm.test(\"Response is an object with aggregation result\", function() {",
+              "        pm.expect(jsonData).to.be.an(\"object\");",
+              "        pm.expect(jsonData).to.have.property(\"_id\");",
+              "        pm.expect(jsonData).to.have.property(\"count\");",
+              "        pm.expect(jsonData).to.have.property(\"avg\");",
+              "        pm.expect(jsonData).to.have.property(\"max\");",
+              "        pm.expect(jsonData).to.have.property(\"min\");",
+              "    });",
+              "}",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/aggregate?field=number_of_reviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "aggregate"
+          ],
+          "query": [
+            {
+              "key": "field",
+              "value": "number_of_reviews"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "doc_",
+      "value": ""
+    },
+    {
+      "key": "houseId",
+      "value": "6997a79684814a6b675da823"
+    },
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/listingsAndReviews"
+    }
+  ]
+}
